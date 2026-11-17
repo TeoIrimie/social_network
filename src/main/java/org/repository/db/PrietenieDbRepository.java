@@ -124,7 +124,7 @@ public class PrietenieDbRepository implements Repository<Tuple<Long, Long>, Prie
         }
         validator.validate(entity);
 
-        // Ordine corectă
+        // Ordine corecta
         Long id1 = Math.min(entity.getId().getLeft(), entity.getId().getRight());
         Long id2 = Math.max(entity.getId().getLeft(), entity.getId().getRight());
         Tuple<Long, Long> orderedId = new Tuple<>(id1, id2);
@@ -146,7 +146,7 @@ public class PrietenieDbRepository implements Repository<Tuple<Long, Long>, Prie
         } catch (SQLException e) {
             throw new RepositoryException("Eroare la save prietenie: " + e.getMessage(), e);
         }
-        return null; // Return null on success
+        return null; // Return null pt succes
     }
 
     /**

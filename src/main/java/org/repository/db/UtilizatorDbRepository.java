@@ -108,7 +108,7 @@ public class UtilizatorDbRepository implements Repository<Long, Utilizator> {
             throw new IllegalArgumentException("Entity must not be null");
         }
         validator.validate(entity);
-
+        //il am deja
         if (entity.getId() != null && findOne(entity.getId()) != null) {
             return entity;
         }
@@ -153,7 +153,7 @@ public class UtilizatorDbRepository implements Repository<Long, Utilizator> {
 
         Utilizator gasit = findOne(id);
         if (gasit == null) {
-            return null; // conform interfetei daca e Optional sau null
+            return null;
         }
 
         try (Connection connection = DriverManager.getConnection(url, user, password);
