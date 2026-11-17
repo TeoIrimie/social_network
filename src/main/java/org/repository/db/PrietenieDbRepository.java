@@ -10,12 +10,22 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Repository for managing Prietenie entities in a PostgreSQL database.
+ */
 public class PrietenieDbRepository implements Repository<Tuple<Long, Long>, Prietenie> {
     private final Validator<Prietenie> validator;
     private final String url;
     private final String user;
     private final String password;
 
+    /**
+     * Constructor for PrietenieDbRepository.
+     * @param validator the validator for Prietenie entities
+     * @param url the JDBC URL of the database
+     * @param user the database username
+     * @param password the database password
+     */
     public PrietenieDbRepository(Validator<Prietenie> validator, String url, String user, String password) {
         this.validator = validator;
         this.url = url;
@@ -23,12 +33,24 @@ public class PrietenieDbRepository implements Repository<Tuple<Long, Long>, Prie
         this.password = password;
     }
 
+    /**
+     * Orders the user IDs in ascending order (min, max) for consistent storage.
+     * @param id the tuple containing the two user IDs
+     * @return a new Tuple with ordered IDs
+     */
     private Tuple<Long, Long> ordoneazaTuplu(Tuple<Long, Long> id) {
         Long id1 = Math.min(id.getLeft(), id.getRight());
         Long id2 = Math.max(id.getLeft(), id.getRight());
         return new Tuple<>(id1, id2);
     }
 
+    /**
+     * Finds a friendship in the database by its composite identifier.
+     * @param id the tuple of user IDs, must not be null
+     * @return the friendship with the specified id, or null if it does not exist
+     * @throws IllegalArgumentException if id is null
+     * @throws RepositoryException if a database access error occurs
+     */
     @Override
     public Prietenie findOne(Tuple<Long, Long> id) {
         if (id == null) {
@@ -60,6 +82,11 @@ public class PrietenieDbRepository implements Repository<Tuple<Long, Long>, Prie
         return null;
     }
 
+    /**
+     * Returns all friendships from the database ordered by user IDs.
+     * @return an Iterable containing all friendships
+     * @throws RepositoryException if a database access error occurs
+     */
     @Override
     public Iterable<Prietenie> findAll() {
         List<Prietenie> prietenii = new ArrayList<>();
@@ -82,6 +109,14 @@ public class PrietenieDbRepository implements Repository<Tuple<Long, Long>, Prie
         return prietenii;
     }
 
+    /**
+     * Saves the given friendship into the database.
+     * @param entity the friendship to be saved, must not be null
+     * @return null if the friendship is saved, otherwise returns the entity (if it already exists)
+     * @throws IllegalArgumentException if the given entity is null
+     * @throws org.domain.validators.ValidationException if the entity is not valid
+     * @throws RepositoryException if a database access error occurs
+     */
     @Override
     public Prietenie save(Prietenie entity) {
         if (entity == null) {
@@ -114,6 +149,13 @@ public class PrietenieDbRepository implements Repository<Tuple<Long, Long>, Prie
         return null; // Return null on success
     }
 
+    /**
+     * Removes the friendship with the specified composite id from the database.
+     * @param id the tuple of user IDs to be removed, must not be null
+     * @return the removed friendship, or null if there is no friendship with the given id
+     * @throws IllegalArgumentException if the given id is null
+     * @throws RepositoryException if a database access error occurs
+     */
     @Override
     public Prietenie delete(Tuple<Long, Long> id) {
         if (id == null) {
@@ -141,6 +183,14 @@ public class PrietenieDbRepository implements Repository<Tuple<Long, Long>, Prie
         return gasita; // Return deleted entity
     }
 
+    /**
+     * Updates the given friendship in the database.
+     * @param entity the friendship to be updated, must not be null
+     * @return null if the friendship is updated, otherwise returns the entity (if id does not exist)
+     * @throws IllegalArgumentException if the given entity is null
+     * @throws org.domain.validators.ValidationException if the entity is not valid
+     * @throws RepositoryException if a database access error occurs
+     */
     @Override
     public Prietenie update(Prietenie entity) {
         if (entity == null) {
