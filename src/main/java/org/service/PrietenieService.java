@@ -12,6 +12,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.StreamSupport;
 
+import org.repository.db.PrietenieDbRepository;
+import org.util.paging.Page;
+import org.util.paging.Pageable;
+
 /**
  *  Service for managing Prietenie entities.
  */
@@ -92,4 +96,40 @@ public class PrietenieService {
     public Iterable<Prietenie> getAllPrietenii() {
         return repoPrietenii.findAll();
     }
+
+
+
+
+
+
+
+    //lab6
+    /**
+     * Returns one page with the friends of a user. Works only with the database repository.
+     * @param userId the id of the user
+     * @param pageNumber the number of the page, starting from 0
+     * @param pageSize the number of friends on a page
+     * @return the page; empty if the user has no friends or pageNumber is after the last page
+     * @throws IllegalArgumentException if pageNumber is negative or pageSize is not positive
+     * @throws NetworkException if the user does not exist
+     * @throws UnsupportedOperationException if the repository does not support paging
+     */
+    public Page<Utilizator> getPrieteniPage(Long userId, int pageNumber, int pageSize) {
+        if (pageNumber < 0 || pageSize <= 0) {
+            throw new IllegalArgumentException("Pagina trebuie sa fie >= 0 si dimensiunea paginii > 0!");
+        }
+        if (!(repoPrietenii instanceof PrietenieDbRepository dbRepo)) {
+            throw new UnsupportedOperationException("Paginarea exista doar pentru repository.type=DATABASE");
+        }
+        Optional.ofNullable(repoUtilizatori.findOne(userId))
+                .orElseThrow(() -> new NetworkException("Utilizatorul cu ID " + userId + " nu exista!"));
+        return dbRepo.findFriendsOnPage(userId, new Pageable(pageNumber, pageSize));
+    }
+
+
+
+
+
+
+
 }

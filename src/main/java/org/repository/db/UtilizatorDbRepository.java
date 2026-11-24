@@ -4,7 +4,9 @@ import org.domain.Utilizator;
 import org.domain.validators.RepositoryException;
 import org.domain.validators.ValidationException;
 import org.domain.validators.Validator;
-import org.repository.Repository;
+import org.repository.PagingRepository;
+import org.util.paging.Page;
+import org.util.paging.Pageable;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -14,7 +16,7 @@ import java.util.Optional;
 /**
  * Repository for managing Utilizator entities in a PostgreSQL database.
  */
-public class UtilizatorDbRepository implements Repository<Long, Utilizator> {
+public class UtilizatorDbRepository implements PagingRepository<Long, Utilizator> {
     private Validator<Utilizator> validator;
     private String url;
     private String user;
@@ -93,6 +95,83 @@ public class UtilizatorDbRepository implements Repository<Long, Utilizator> {
         }
         return utilizatori;
     }
+
+
+    //new-lab6
+    /**
+     * Returns the users of one page, ordered by id.
+     * @param pageable the number (from 0) and the size of the requested page
+     * @return the page with the users and the total number of users;
+     * an empty page if there are no users or the page is after the last one
+     * @throws RepositoryException if a database access error occurs
+     */
+    @Override
+    public Page<Utilizator> findAllOnPage(Pageable pageable) {
+        try (Connection connection = DriverManager.getConnection(url, user, password)) {
+            int total = count(connection);
+            if (total == 0) {
+                return new Page<>(List.of(), 0);
+            }
+            return new Page<>(findAllOnPage(connection, pageable), total);
+        } catch (SQLException e) {
+            throw new RepositoryException("Eroare la findAllOnPage utilizator: " + e.getMessage(), e);
+        }
+    }
+
+    // numarul total de utilizatori, pe conexiunea primita
+    private int count(Connection connection) {
+        try (PreparedStatement statement = connection.prepareStatement("SELECT count(*) FROM users");
+             ResultSet resultSet = statement.executeQuery()) {
+            if (resultSet.next()) {
+                return resultSet.getInt(1);
+            }
+            return 0;
+        } catch (SQLException e) {
+            throw new RepositoryException("Eroare la count utilizator: " + e.getMessage(), e);
+        }
+    }
+
+    // doar utilizatorii de pe pagina ceruta
+    private List<Utilizator> findAllOnPage(Connection connection, Pageable pageable) {
+        List<Utilizator> utilizatori = new ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT * FROM users ORDER BY id LIMIT ? OFFSET ?")) {
+            statement.setInt(1, pageable.pageSize());
+            statement.setInt(2, pageable.offset());
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    Utilizator utilizator = new Utilizator(
+                            resultSet.getString("first_name"),
+                            resultSet.getString("last_name")
+                    );
+                    utilizator.setId(resultSet.getLong("id"));
+                    utilizatori.add(utilizator);
+                }
+            }
+        } catch (SQLException e) {
+            throw new RepositoryException("Eroare la findAllOnPage utilizator: " + e.getMessage(), e);
+        }
+        return utilizatori;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     /**
      * Saves the given user into the database and sets its generated ID.

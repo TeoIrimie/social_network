@@ -4,7 +4,10 @@ import org.domain.Prietenie;
 import org.domain.Tuple;
 import org.domain.validators.RepositoryException;
 import org.domain.validators.Validator;
+import org.domain.Utilizator;
 import org.repository.Repository;
+import org.util.paging.Page;
+import org.util.paging.Pageable;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -108,6 +111,80 @@ public class PrietenieDbRepository implements Repository<Tuple<Long, Long>, Prie
         }
         return prietenii;
     }
+
+
+    //new-lab6
+    /**
+     * Returns the friends of a user from one page, ordered by id.
+     * @param userId the id of the user whose friends are returned
+     * @param pageable the number (from 0) and the size of the requested page
+     * @return the page with the friends and the total number of friends of the user;
+     * an empty page if the user has no friends or the page is after the last one
+     * @throws RepositoryException if a database access error occurs
+     */
+    public Page<Utilizator> findFriendsOnPage(Long userId, Pageable pageable) {
+        String sqlCount = "SELECT count(*) FROM friendships WHERE id1 = ? OR id2 = ?";
+        // prietenul este celalalt id din prietenie
+        String sql = "SELECT u.id, u.first_name, u.last_name FROM friendships f " +
+                "JOIN users u ON u.id = CASE WHEN f.id1 = ? THEN f.id2 ELSE f.id1 END " +
+                "WHERE f.id1 = ? OR f.id2 = ? ORDER BY u.id LIMIT ? OFFSET ?";
+        try (Connection connection = DriverManager.getConnection(url, user, password)) {
+            int total = 0;
+            try (PreparedStatement statement = connection.prepareStatement(sqlCount)) {
+                statement.setLong(1, userId);
+                statement.setLong(2, userId);
+                try (ResultSet resultSet = statement.executeQuery()) {
+                    if (resultSet.next()) {
+                        total = resultSet.getInt(1);
+                    }
+                }
+            }
+            if (total == 0) {
+                return new Page<>(List.of(), 0);
+            }
+
+            List<Utilizator> prieteni = new ArrayList<>();
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                statement.setLong(1, userId);
+                statement.setLong(2, userId);
+                statement.setLong(3, userId);
+                statement.setInt(4, pageable.pageSize());
+                statement.setInt(5, pageable.offset());
+                try (ResultSet resultSet = statement.executeQuery()) {
+                    while (resultSet.next()) {
+                        Utilizator prieten = new Utilizator(
+                                resultSet.getString("first_name"),
+                                resultSet.getString("last_name")
+                        );
+                        prieten.setId(resultSet.getLong("id"));
+                        prieteni.add(prieten);
+                    }
+                }
+            }
+            return new Page<>(prieteni, total);
+        } catch (SQLException e) {
+            throw new RepositoryException("Eroare la findFriendsOnPage: " + e.getMessage(), e);
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     /**
      * Saves the given friendship into the database.

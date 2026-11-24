@@ -13,6 +13,10 @@ import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.StreamSupport;
 
+import org.repository.PagingRepository;
+import org.util.paging.Page;
+import org.util.paging.Pageable;
+
 /**
  * Service for managing Utilizator entities. cu Stream API, Optional si Referinte la metode */
 public class UtilizatorService {
@@ -105,5 +109,39 @@ public class UtilizatorService {
                 .filter(filter)              // Acum CriteriiUtilizator::faraPrieteni va funcționa corect!
                 .toList();
     }
+
+
+
+    //lab6
+
+    /**
+     * Returns one page of utilizatori. Works only with the database repository.
+     * @param pageNumber the number of the page, starting from 0
+     * @param pageSize the number of utilizatori on a page
+     * @return the page; empty if pageNumber is after the last page
+     * @throws IllegalArgumentException if pageNumber is negative or pageSize is not positive
+     * @throws UnsupportedOperationException if the repository does not support paging
+     */
+    public Page<Utilizator> getUtilizatoriPage(int pageNumber, int pageSize) {
+        if (pageNumber < 0 || pageSize <= 0) {
+            throw new IllegalArgumentException("Pagina trebuie sa fie >= 0 si dimensiunea paginii > 0!");
+        }
+        if (!(repoUtilizatori instanceof PagingRepository<Long, Utilizator> pagingRepo)) {
+            throw new UnsupportedOperationException("Paginarea exista doar pentru repository.type=DATABASE");
+        }
+        return pagingRepo.findAllOnPage(new Pageable(pageNumber, pageSize));
+    }
+
+
+
+
+
+
+
+
+
+
+
+
 }
 

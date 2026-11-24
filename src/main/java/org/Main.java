@@ -81,8 +81,12 @@ public class Main {
         List<Utilizator> rezultate = utilizatorService.filtreazaUtilizatori(filtruCompus);
         rezultate.forEach(System.out::println);
 
+
+        //paging
+        int pageSize = Integer.parseInt(config.getProperty("page.size", "5").trim());
+
         //  UI
-        Console console = new Console(utilizatorService, prietenieService, comunitateService);
+        Console console = new Console(utilizatorService, prietenieService, comunitateService,pageSize);
         console.run();
     }
 }
