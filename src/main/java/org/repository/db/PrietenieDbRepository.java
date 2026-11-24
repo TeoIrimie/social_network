@@ -122,12 +122,16 @@ public class PrietenieDbRepository implements Repository<Tuple<Long, Long>, Prie
      * an empty page if the user has no friends or the page is after the last one
      * @throws RepositoryException if a database access error occurs
      */
+
     public Page<Utilizator> findFriendsOnPage(Long userId, Pageable pageable) {
         String sqlCount = "SELECT count(*) FROM friendships WHERE id1 = ? OR id2 = ?";
         // prietenul este celalalt id din prietenie
         String sql = "SELECT u.id, u.first_name, u.last_name FROM friendships f " +
                 "JOIN users u ON u.id = CASE WHEN f.id1 = ? THEN f.id2 ELSE f.id1 END " +
                 "WHERE f.id1 = ? OR f.id2 = ? ORDER BY u.id LIMIT ? OFFSET ?";
+
+
+        //count
         try (Connection connection = DriverManager.getConnection(url, user, password)) {
             int total = 0;
             try (PreparedStatement statement = connection.prepareStatement(sqlCount)) {
@@ -142,7 +146,7 @@ public class PrietenieDbRepository implements Repository<Tuple<Long, Long>, Prie
             if (total == 0) {
                 return new Page<>(List.of(), 0);
             }
-
+            //utilizatorii care sunt prieteni
             List<Utilizator> prieteni = new ArrayList<>();
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 statement.setLong(1, userId);

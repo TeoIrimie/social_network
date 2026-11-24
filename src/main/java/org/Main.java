@@ -82,6 +82,9 @@ public class Main {
         rezultate.forEach(System.out::println);
 
 
+        //test pagina goala dupa ultima
+        System.out.println("Test pagina dupa ultima: " + utilizatorService.getUtilizatoriPage(100, 5));
+
         //paging
         int pageSize = Integer.parseInt(config.getProperty("page.size", "5").trim());
 

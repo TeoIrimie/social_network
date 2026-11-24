@@ -108,7 +108,11 @@ public class UtilizatorDbRepository implements PagingRepository<Long, Utilizator
     @Override
     public Page<Utilizator> findAllOnPage(Pageable pageable) {
         try (Connection connection = DriverManager.getConnection(url, user, password)) {
+
+            //nr total calc in count
             int total = count(connection);
+
+            //lista goala si 0, nu mai intra in select
             if (total == 0) {
                 return new Page<>(List.of(), 0);
             }
@@ -131,21 +135,23 @@ public class UtilizatorDbRepository implements PagingRepository<Long, Utilizator
         }
     }
 
-    // doar utilizatorii de pe pagina ceruta
+    // doar utilizatorii de pe pagina ceruta HELPER
     private List<Utilizator> findAllOnPage(Connection connection, Pageable pageable) {
-        List<Utilizator> utilizatori = new ArrayList<>();
+        List<Utilizator> utilizatori = new ArrayList<>();//pagina goala, lista goala
         try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT * FROM users ORDER BY id LIMIT ? OFFSET ?")) {
-            statement.setInt(1, pageable.pageSize());
-            statement.setInt(2, pageable.offset());
-            try (ResultSet resultSet = statement.executeQuery()) {
+            statement.setInt(1, pageable.pageSize());//limit-maxim de utilizatori
+            statement.setInt(2, pageable.offset());//offset-peste cati sare
+            try (ResultSet resultSet = statement.executeQuery()) {//try in try sa inchida si resultset
+
+                //ii ia pe rand
                 while (resultSet.next()) {
                     Utilizator utilizator = new Utilizator(
                             resultSet.getString("first_name"),
                             resultSet.getString("last_name")
                     );
                     utilizator.setId(resultSet.getLong("id"));
-                    utilizatori.add(utilizator);
+                    utilizatori.add(utilizator);//add la lista
                 }
             }
         } catch (SQLException e) {

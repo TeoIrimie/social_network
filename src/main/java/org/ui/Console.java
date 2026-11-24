@@ -222,19 +222,24 @@ public class Console {
         int pageNumber = 0;
         boolean running = true;
         while (running) {
-            Page<Utilizator> page = getPage(userId, pageNumber);
+            Page<Utilizator> page = getPage(userId, pageNumber);//primeste ori lisa cu ultilizatori ori cyu prieteni
+
+            //formula interesanta+ cazul de 0 pagini
             int totalPages = Math.max(1, (page.totalNumberOfElements() + pageSize - 1) / pageSize);
 
-            // dupa stergeri, pagina curenta poate depasi ultima pagina
-            if (pageNumber >= totalPages) {
-                pageNumber = totalPages - 1;
-                continue;
-            }
+            // dupa stergeri
+//            if (pageNumber >= totalPages) {
+//                pageNumber = totalPages - 1;
+//                continue;
+//            }
 
             if (page.elementsOnPage().isEmpty()) {
                 System.out.println("Nu exista elemente de afisat.");
             }
+
+            //printeaza utilizatorul
             page.elementsOnPage().forEach(System.out::println);
+                                            //pgnr incepe de la 0
             System.out.println("Pagina " + (pageNumber + 1) + " din " + totalPages);
 
             System.out.print("Comanda (n = inainte, p = inapoi, q = iesire): ");
