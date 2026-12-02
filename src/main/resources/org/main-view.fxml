@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+
+
+<!-- javafx incarca desenul asta creand un obj de tip maincontroller si leaga la fereastra specificata -->
+<!-- borderpane- citia mare cu 2 zone <top> si <center> -->
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+
+
+            fx:controller="org.controller.MainController"
+
+            stylesheets="@style.css"
+            prefWidth="950" prefHeight="660">
+    <padding><Insets top="18" right="18" bottom="18" left="18"/></padding>
+  <!--  onAction => # inseamna cauta metoda cu numele asta in controller -->
+    <top>
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <padding><Insets bottom="14"/></padding>
+            <Label text="Retea de Socializare" styleClass="title"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="+ Adauga utilizator" styleClass="primary" onAction="#handleAddUser"/>
+            <Button fx:id="editUserButton" text="Modifica" onAction="#handleEditUser"/>
+            <Button fx:id="deleteUserButton" text="Sterge" styleClass="danger" onAction="#handleDeleteUser"/>
+        </HBox>
+    </top>
+<!--fx:id - ii dau nume la tabel,buton,label iar in maincontroller am echivalentul
+     javafx vede aici fx:id si cauta in maincontroleler si baga obiectul direct in variabila atribuita-->
+    <center>
+        <VBox spacing="14">
+            <VBox spacing="8" VBox.vgrow="ALWAYS">
+                <TableView fx:id="usersTable" prefHeight="210" VBox.vgrow="ALWAYS">
+                    <placeholder><Label text="Nu exista utilizatori"/></placeholder>
+                    <columns>
+                        <TableColumn sortable="false" fx:id="userIdColumn" text="ID" prefWidth="70"/>
+                        <TableColumn sortable="false" fx:id="userFirstNameColumn" text="Prenume" prefWidth="250"/>
+                        <TableColumn sortable="false" fx:id="userLastNameColumn" text="Nume" prefWidth="250"/>
+                    </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                </TableView>
+
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Button fx:id="usersPrevButton" text="Inapoi" onAction="#handleUsersPrevious"/>
+                    <Label fx:id="usersPageLabel" text="Pagina 1 din 1" styleClass="muted"/>
+                    <Button fx:id="usersNextButton" text="Inainte" onAction="#handleUsersNext"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="currentUserLabel" text="Utilizator curent: niciunul selectat" styleClass="subtitle"/>
+                </HBox>
+            </VBox>
+
+            <HBox spacing="16" VBox.vgrow="ALWAYS">
+                <VBox spacing="8" HBox.hgrow="ALWAYS">
+                    <Label text="Prietenii utilizatorului curent" styleClass="subtitle"/>
+                    <TableView fx:id="friendsTable" prefHeight="200" VBox.vgrow="ALWAYS">
+                        <placeholder><Label text="Nu exista prieteni de afisat"/></placeholder>
+                        <columns>
+                            <TableColumn sortable="false" fx:id="friendIdColumn" text="ID" prefWidth="60"/>
+                            <TableColumn sortable="false" fx:id="friendFirstNameColumn" text="Prenume" prefWidth="140"/>
+                            <TableColumn sortable="false" fx:id="friendLastNameColumn" text="Nume" prefWidth="140"/>
+                        </columns>
+                        <columnResizePolicy>
+                            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                        </columnResizePolicy>
+                    </TableView>
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <Button fx:id="friendsPrevButton" text="Inapoi" onAction="#handleFriendsPrevious"/>
+                        <Label fx:id="friendsPageLabel" text="Pagina 1 din 1" styleClass="muted"/>
+                        <Button fx:id="friendsNextButton" text="Inainte" onAction="#handleFriendsNext"/>
+                    </HBox>
+                </VBox>
+
+                <VBox spacing="8" HBox.hgrow="ALWAYS">
+                    <Label text="Cereri de prietenie" styleClass="subtitle"/>
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <Label text="Trimite catre:" styleClass="muted"/>
+                        <ComboBox fx:id="targetUserComboBox" promptText="Alege utilizator" prefWidth="200" HBox.hgrow="ALWAYS"/>
+                        <Button fx:id="sendRequestButton" text="Trimite cerere" styleClass="primary" onAction="#handleSendRequest"/>
+                    </HBox>
+                    <TableView fx:id="requestsTable" prefHeight="165" VBox.vgrow="ALWAYS">
+                        <placeholder><Label text="Nu exista cereri primite"/></placeholder>
+                        <columns>
+                            <TableColumn sortable="false" fx:id="requestIdColumn" text="ID" prefWidth="45"/>
+                            <TableColumn sortable="false" fx:id="requestFromColumn" text="De la" prefWidth="150"/>
+                            <TableColumn sortable="false" fx:id="requestStatusColumn" text="Status" prefWidth="95"/>
+                            <TableColumn sortable="false" fx:id="requestDateColumn" text="Data" prefWidth="130"/>
+                        </columns>
+                        <columnResizePolicy>
+                            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                        </columnResizePolicy>
+                    </TableView>
+                    <HBox spacing="8" alignment="CENTER_RIGHT">
+                        <Button fx:id="approveRequestButton" text="Accepta" styleClass="primary" onAction="#handleApproveRequest"/>
+                        <Button fx:id="rejectRequestButton" text="Respinge" styleClass="danger" onAction="#handleRejectRequest"/>
+                    </HBox>
+                </VBox>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

@@ -16,6 +16,9 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.function.Supplier;
 
+import org.domain.CererePrietenie;
+import org.repository.db.CererePrietenieDbRepository;
+
 
 public class RepositoryFactory {
     private final Properties config;
@@ -117,4 +120,41 @@ public class RepositoryFactory {
 //                throw new IllegalArgumentException("Tip de repository necunoscut pentru prietenii!");
 //        }
     }
+
+
+
+    /**
+     * Creates a repository for CererePrietenie based on the configuration properties.
+     *
+     * @param validator the validator used for CererePrietenie entities
+     * @return a Repository instance for CererePrietenie
+     * @throws IllegalArgumentException if the repository type is missing or unsupported
+     */
+    public Repository<Long, CererePrietenie> createCererePrietenieRepository(Validator<CererePrietenie> validator) {
+        String tipStocare = config.getProperty("repository.type");
+        if (tipStocare == null) {
+            throw new IllegalArgumentException("repository.type lipseste din configurare!");
+        }
+
+        RepositoryType type = RepositoryType.valueOf(tipStocare.trim().toUpperCase());
+
+        Map<RepositoryType, Supplier<Repository<Long, CererePrietenie>>> mapCreatori = new EnumMap<>(RepositoryType.class);
+        mapCreatori.put(RepositoryType.MEMORY, () -> new InMemoryRepository<>(validator));
+        mapCreatori.put(RepositoryType.DATABASE, () -> new CererePrietenieDbRepository(
+                validator,
+                config.getProperty("repository.db.url"),
+                config.getProperty("repository.db.user"),
+                config.getProperty("repository.db.password")
+        ));
+
+        Supplier<Repository<Long, CererePrietenie>> supplier = mapCreatori.get(type);
+        if (supplier == null) {
+            throw new IllegalArgumentException("Tip de repository nesuportat pentru cereri de prietenie: " + type);
+        }
+
+        return supplier.get();
+    }
+
+
+
 }
