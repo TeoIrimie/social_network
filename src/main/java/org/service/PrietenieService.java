@@ -16,12 +16,23 @@ import org.repository.db.PrietenieDbRepository;
 import org.util.paging.Page;
 import org.util.paging.Pageable;
 
+import org.util.events.ChangeEventType;
+import org.util.events.EntityChangeEvent;
+import org.util.observer.Observable;
+import org.util.observer.Observer;
+
 /**
  *  Service for managing Prietenie entities.
  */
-public class PrietenieService {
+public class PrietenieService implements Observable<EntityChangeEvent> {
     private final Repository<Tuple<Long, Long>, Prietenie> repoPrietenii;
     private final Repository<Long, Utilizator> repoUtilizatori;
+
+    private final List<Observer<EntityChangeEvent>> observers = new ArrayList<>();
+
+
+
+
 
 
     /**
@@ -57,6 +68,10 @@ public class PrietenieService {
                 .ifPresent(existing -> {//prietenia e prezenta deja
                     throw new NetworkException("Cei doi utilizatori sunt deja prieteni!");
                 });
+
+
+        notifyObservers(new EntityChangeEvent(ChangeEventType.ADD, p));
+
     }
 
 
@@ -68,8 +83,11 @@ public class PrietenieService {
      */
     public void removePrietenie(Long id1, Long id2) {
         Tuple<Long, Long> id = new Tuple<>(id1, id2);
-        Optional.ofNullable(repoPrietenii.delete(id))
+        Prietenie stearsa =Optional.ofNullable(repoPrietenii.delete(id))
                 .orElseThrow(() -> new NetworkException("Prietenia nu exista!"));
+
+
+        notifyObservers(new EntityChangeEvent(ChangeEventType.DELETE, stearsa));
     }
 
     /**
@@ -86,6 +104,11 @@ public class PrietenieService {
                 .toList();
 
         prieteniiDeSters.forEach(repoPrietenii::delete);
+
+        //lab7
+        if (!prieteniiDeSters.isEmpty()) {
+            notifyObservers(new EntityChangeEvent(ChangeEventType.DELETE, idUtilizator));
+        }
     }
 
 
@@ -127,6 +150,38 @@ public class PrietenieService {
     }
 
 
+
+    //LAB7
+
+    /**
+     * Registers an observer for friendship changes.
+     *
+     * @param e the observer to add
+     */
+    @Override
+    public void addObserver(Observer<EntityChangeEvent> e) {
+        observers.add(e);
+    }
+
+    /**
+     * Removes an observer for friendship changes.
+     *
+     * @param e the observer to remove
+     */
+    @Override
+    public void removeObserver(Observer<EntityChangeEvent> e) {
+        observers.remove(e);
+    }
+
+    /**
+     * Notifies all registered observers about a friendship change.
+     *
+     * @param t the change event
+     */
+    @Override
+    public void notifyObservers(EntityChangeEvent t) {
+        observers.forEach(o -> o.update(t));
+    }
 
 
 

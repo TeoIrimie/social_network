@@ -17,13 +17,21 @@ import org.repository.PagingRepository;
 import org.util.paging.Page;
 import org.util.paging.Pageable;
 
+
+import java.util.ArrayList;
+import org.util.events.ChangeEventType;
+import org.util.events.EntityChangeEvent;
+import org.util.observer.Observable;
+import org.util.observer.Observer;
+
 /**
  * Service for managing Utilizator entities. cu Stream API, Optional si Referinte la metode */
-public class UtilizatorService {
+public class UtilizatorService implements Observable<EntityChangeEvent> {
 
 
     private final Repository<Long, Utilizator> repoUtilizatori;
     private final Repository<Tuple<Long, Long>, Prietenie> repoPrietenii;
+    private final List<Observer<EntityChangeEvent>> observers = new ArrayList<>();
     /**
      * Constructor for UtilizatorService.
      * @param repoUtilizatori the repository for utilizatori
@@ -57,6 +65,10 @@ public class UtilizatorService {
                     throw new NetworkException("Un utilizator cu acest ID exista deja!");
                 });
 
+        //lab7
+
+        notifyObservers(new EntityChangeEvent(ChangeEventType.ADD, u));
+
     }
 
     /**
@@ -67,8 +79,13 @@ public class UtilizatorService {
      */
     //null daca idul nu exista, obiectul daca a reusit
     public Utilizator removeUtilizator(Long id) {
-        return Optional.ofNullable(repoUtilizatori.delete(id))//gol throw..
+       // return Optional.ofNullable(repoUtilizatori.delete(id))//gol throw..
+         //       .orElseThrow(() -> new NetworkException("Utilizatorul nu exista!"));
+
+        Utilizator sters = Optional.ofNullable(repoUtilizatori.delete(id))
                 .orElseThrow(() -> new NetworkException("Utilizatorul nu exista!"));
+        notifyObservers(new EntityChangeEvent(ChangeEventType.DELETE, sters));
+        return sters;
     }
 
 
@@ -134,7 +151,55 @@ public class UtilizatorService {
 
 
 
+    //lab7
 
+    /**
+     * Updates an existing utilizator and notifies observers.
+     *
+     * @param u the utilizator with updated data
+     * @throws NetworkException if the utilizator does not exist
+     */
+    public void updateUtilizator(Utilizator u) {
+        Utilizator vechi = (u != null && u.getId() != null) ? repoUtilizatori.findOne(u.getId()) : null;
+        Optional.ofNullable(repoUtilizatori.update(u))
+                .ifPresent(notFound -> {
+                    throw new NetworkException("Utilizatorul nu exista!");
+                });
+        notifyObservers(new EntityChangeEvent(ChangeEventType.UPDATE, u, vechi));
+    }
+
+
+    //OBSERVER
+
+    /**
+     * Registers an observer for user changes.
+     *
+     * @param e the observer to add
+     */
+    @Override
+    public void addObserver(Observer<EntityChangeEvent> e) {
+        observers.add(e);
+    }
+
+    /**
+     * Removes an observer for user changes.
+     *
+     * @param e the observer to remove
+     */
+    @Override
+    public void removeObserver(Observer<EntityChangeEvent> e) {
+        observers.remove(e);
+    }
+
+    /**
+     * Notifies all registered observers about a user change.
+     *
+     * @param t the change event
+     */
+    @Override
+    public void notifyObservers(EntityChangeEvent t) {
+        observers.forEach(o -> o.update(t));
+    }
 
 
 

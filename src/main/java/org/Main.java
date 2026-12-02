@@ -1,3 +1,4 @@
+/*
 package org;
 
 import org.domain.CriteriiUtilizator;
@@ -92,4 +93,24 @@ public class Main {
         Console console = new Console(utilizatorService, prietenieService, comunitateService,pageSize);
         console.run();
     }
+}*/
+
+package org;
+
+import javafx.application.Application;
+
+/**
+ * Application launcher that starts the JavaFX GUI.
+ */
+public class Main {
+
+    /**
+     * Launches StartApplication.
+     *
+     * @param args command-line arguments
+     */
+    public static void main(String[] args) {
+        Application.launch(StartApplication.class, args);
+    }
 }
+
