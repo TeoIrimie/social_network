@@ -94,7 +94,7 @@ public class MainController implements Observer<EntityChangeEvent> {
         userLastNameColumn.setCellValueFactory(new PropertyValueFactory<>("lastName"));
         usersTable.setItems(modelUtilizatori);
         //modelUtlz- e observable list(lista smart)- cand facem schimbari pe mU tb userTable vede+executa schimbarile
-
+        //leg fiecare tabel de observerlist
 
 
         friendIdColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
@@ -228,6 +228,7 @@ public class MainController implements Observer<EntityChangeEvent> {
         if (selected == null) {
             return;
         }
+        //da sau nu
         boolean confirmed = MessageAlert.showConfirmationMessage(
                 getStage(),
                 "Stergere utilizator",
@@ -295,7 +296,9 @@ public class MainController implements Observer<EntityChangeEvent> {
      */
     @FXML
     private void handleSendRequest() {
+        //cine
         Utilizator currentUser = usersTable.getSelectionModel().getSelectedItem();
+        //catre cine
         Utilizator targetUser = targetUserComboBox.getValue();
         if (currentUser == null) {
             MessageAlert.showErrorMessage(getStage(), "Selecteaza utilizatorul curent din tabel!");
@@ -317,6 +320,7 @@ public class MainController implements Observer<EntityChangeEvent> {
     /**
      * Approves the selected received friend request.
      */
+    //ACEPTAT
     @FXML
     private void handleApproveRequest() {
         respondToSelectedRequest(StatusCerere.APPROVED);
@@ -325,6 +329,7 @@ public class MainController implements Observer<EntityChangeEvent> {
     /**
      * Rejects the selected received friend request.
      */
+    //REJECTED
     @FXML
     private void handleRejectRequest() {
         respondToSelectedRequest(StatusCerere.REJECTED);
@@ -350,33 +355,40 @@ public class MainController implements Observer<EntityChangeEvent> {
         }
     }
 
+
+    // FEREASTRA MICA ADD EDIT
     private void openEditUserDialog(Utilizator utilizator, String title) {
-        try {
+        try {//incarcă desenul ferestruicii din edit-user-view
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/edit-user-view.fxml"));
-            Stage dialogStage = new Stage();
+            Stage dialogStage = new Stage();//creeaza fereastra noua
             dialogStage.setTitle(title);
             dialogStage.initModality(Modality.WINDOW_MODAL); //blocheaza fereastra principala pana inchidem dialogul
             dialogStage.initOwner(getStage());
-            dialogStage.setScene(new Scene(loader.load()));
+            dialogStage.setScene(new Scene(loader.load()));//incarca fxml
             dialogStage.setResizable(false);
 
             EditUserController controller = loader.getController();
+            //ia controllerul nou si il da prin setter (unde utilizator e null la Add, sau cel selectat la Edit)
             controller.setService(utilizatorService, dialogStage, utilizator);
 
-            dialogStage.showAndWait();
+            dialogStage.showAndWait();//arata fereastra ssi sta pe loc pana se inchide
         } catch (IOException e) {
             MessageAlert.showErrorMessage(getStage(), "Nu s-a putut deschide fereastra: " + e.getMessage());
         }
     }
-
+    //CHEMAT DE LISTENER CAND DAU CLICK
     private void onUserSelectionChanged(Utilizator newUser) {
         if (isReloading) {
             return;
         }
+
+        //daca so deselectat totul
         if (newUser == null) {
             currentUserId = null;
             clearDetailsPanels();
         } else {
+
+            //alt user
             if (!newUser.getId().equals(currentUserId)) {
                 friendsPageNumber = 0;
             }
@@ -389,25 +401,27 @@ public class MainController implements Observer<EntityChangeEvent> {
 
     //isReloading opreste listener-ul sa nu reincarce de doua ori cat refacem selectia
     private void reloadAll() {
-        isReloading = true;
-        try {
-            loadUsersPage();
-            loadTargetUsersCombo();
-            reselectCurrentUser();
+        isReloading = true; //"nu deranjati" pt onUserSelectionChanged
+        try {//SUS
+            loadUsersPage();//aduce pg curenta de user din db
+            loadTargetUsersCombo();//update dropdown
+            reselectCurrentUser();//select  user again in tabel
         } finally {
-            isReloading = false;
+            isReloading = false;//cu siguranta
         }
-
+        //JOS
         Utilizator selected = usersTable.getSelectionModel().getSelectedItem();
         if (selected != null) {
             currentUserId = selected.getId();
             currentUserLabel.setText("Utilizator curent: " + formatUser(selected));
             loadFriendsPage(currentUserId);
             loadReceivedRequests(currentUserId);
-        } else {
+        } else {//NIMENISELECTAT
             currentUserId = null;
             clearDetailsPanels();
         }
+
+
     }
 
 
@@ -423,7 +437,7 @@ public class MainController implements Observer<EntityChangeEvent> {
             }
 
             //ce e nou lab7
-            //model-tabel -> bagam noii useri in modelUtilizator(observablelist)
+            //model-tabel -> bagam useri in modelUtilizator(observablelist)
             modelUtilizatori.setAll(page.elementsOnPage());
             usersTable.refresh();//
         } catch (ValidationException | RepositoryException | IllegalArgumentException
@@ -439,7 +453,7 @@ public class MainController implements Observer<EntityChangeEvent> {
     }
 
 
-    //  load friends per page
+    //  load friends per page, same ca la user dar pt friends
     private void loadFriendsPage(Long userId) {
         try {
             Page<Utilizator> page = prietenieService.getPrieteniPage(userId, friendsPageNumber, pageSize);
@@ -489,6 +503,7 @@ public class MainController implements Observer<EntityChangeEvent> {
             List<Utilizator> allUsers = new ArrayList<>();
             utilizatorService.getAllUtilizatori().forEach(u -> allUsers.add(u));
             targetUserComboBox.setItems(FXCollections.observableArrayList(allUsers));
+                                    //ia toti userii, pune in lista si ii baga in dropdown
 
             if (previousTargetId != null) {
                 Optional<Utilizator> gasit = allUsers.stream()
@@ -504,10 +519,14 @@ public class MainController implements Observer<EntityChangeEvent> {
     }
 
     private void reselectCurrentUser() {
+
+       //nu era selectat nimeni
         if (currentUserId == null) {
             usersTable.getSelectionModel().clearSelection();
             return;
         }
+
+        //cauta userul
         Optional<Utilizator> gasit = modelUtilizatori.stream()
                 .filter(u -> u.getId().equals(currentUserId))
                 .findFirst();

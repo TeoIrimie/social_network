@@ -5,8 +5,8 @@
 <?import javafx.scene.layout.*?>
 
 
-
-<!-- javafx incarca desenul asta creand un obj de tip maincontroller si leaga la fereastra specificata -->
+<!--fxctrl leaga desenul de mainctrl-->
+<!-- javafx incarca desenul asta creand un obj de tip maincontroller si leaga la fereastra  -->
 <!-- borderpane- citia mare cu 2 zone <top> si <center> -->
 <BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
 

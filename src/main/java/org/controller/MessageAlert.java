@@ -14,6 +14,10 @@ public class MessageAlert {
     private MessageAlert() {
     }
 
+
+    //java are deja o clasa gata Alert care face ferestrele alea mici
+
+
     /**
      * Displays an alert dialog with the given type, header, and message text.
      *
@@ -37,11 +41,11 @@ public class MessageAlert {
      * @param text  the error message content
      */
     public static void showErrorMessage(Stage owner, String text) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
+        Alert alert = new Alert(Alert.AlertType.ERROR);//creaza alertul cu tipul primit
         alert.setTitle("Eroare");
-        alert.setHeaderText("A aparut o eroare");
-        alert.setContentText(text);
-        configureAlert(alert, owner);
+        alert.setHeaderText("A aparut o eroare");//explicatie
+        alert.setContentText(text);//mesajul concret al erorii, e.getMessage()
+        configureAlert(alert, owner);//ii pune cssul si fereastra parinte
         alert.showAndWait();
     }
 
@@ -58,7 +62,7 @@ public class MessageAlert {
         alert.setTitle("Confirmare");
         alert.setHeaderText(header);
         configureAlert(alert, owner);
-        Optional<ButtonType> raspuns = alert.showAndWait();
+        Optional<ButtonType> raspuns = alert.showAndWait();//ne intoarce ce buton a apasat
         if (raspuns.isPresent() && raspuns.get() == ButtonType.YES) {
             return true;
         } else {

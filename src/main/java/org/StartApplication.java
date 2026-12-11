@@ -92,7 +92,7 @@ public class StartApplication extends Application {
 
             //biectul loader este creat ii dam locatia la main-view
             FXMLLoader loader = new FXMLLoader(StartApplication.class.getResource("/org/main-view.fxml"));
-            Scene scene = new Scene(loader.load());// acum se face magia, transforma leaga apeleaza initialize() (mom null) si baga in new scene
+            Scene scene = new Scene(loader.load());// se creeaza mainctrl + init , acum se face magia, transforma leaga apeleaza initialize() (mom null) si baga in new scene
             MainController controller = loader.getController();
             //la load- maincontroller creat singur, aici preluam si noi
 

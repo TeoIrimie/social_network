@@ -35,11 +35,12 @@ public class CererePrietenieDbRepository implements Repository<Long, CererePriet
         this.password = password;
     }
 
-    //helper: scoate o cerere din randul curent din ResultSet
+    //helper: scoate o cerere din randul curent din ResultSet si construieste un obiect Java CererePrietenie
     private CererePrietenie extractEntity(ResultSet resultSet) throws SQLException {
         CererePrietenie cerere = new CererePrietenie(
                 resultSet.getLong("from_id"),
                 resultSet.getLong("to_id"),
+                //transform textul ex"PENDING" din DB in enum-ul Java
                 StatusCerere.valueOf(resultSet.getString("status")),
                 resultSet.getTimestamp("date").toLocalDateTime()
         );
@@ -63,7 +64,7 @@ public class CererePrietenieDbRepository implements Repository<Long, CererePriet
         String sql = "SELECT * FROM friend_requests WHERE id = ?";
         try (Connection connection = DriverManager.getConnection(url, user, password);
              PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setLong(1, id);
+            statement.setLong(1, id);//pune id in locul primului ?
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next()) {
                     return extractEntity(resultSet);
@@ -89,7 +90,7 @@ public class CererePrietenieDbRepository implements Repository<Long, CererePriet
              PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet resultSet = statement.executeQuery()) {
             while (resultSet.next()) {
-                cereri.add(extractEntity(resultSet));
+                cereri.add(extractEntity(resultSet));//face obiectul si il baga in lista
             }
         } catch (SQLException e) {
             throw new RepositoryException("Eroare la findAll cereri: " + e.getMessage(), e);
@@ -106,6 +107,7 @@ public class CererePrietenieDbRepository implements Repository<Long, CererePriet
      * @throws ValidationException      if entity is not valid
      * @throws RepositoryException      if a database error occurs
      */
+    //returneaza null daca salvarea a reusit
     @Override
     public CererePrietenie save(CererePrietenie entity) {
         if (entity == null) {
@@ -124,7 +126,7 @@ public class CererePrietenieDbRepository implements Repository<Long, CererePriet
             ps.setLong(2, entity.getTo());
             ps.setString(3, entity.getStatus().name());
             ps.setTimestamp(4, Timestamp.valueOf(entity.getDate()));
-            ps.executeUpdate();
+            ps.executeUpdate();//baga efectiv randul in baza de date
 
             try (ResultSet keys = ps.getGeneratedKeys()) {
                 if (keys.next()) {
@@ -194,7 +196,7 @@ public class CererePrietenieDbRepository implements Repository<Long, CererePriet
             ps.setTimestamp(4, Timestamp.valueOf(entity.getDate()));
             ps.setLong(5, entity.getId());
 
-            int rows = ps.executeUpdate();
+            int rows = ps.executeUpdate();//cate randuri au fost modificate in bd
             if (rows == 0) {
                 return entity; //0 randuri modificate = id inexistent
             }

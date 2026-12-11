@@ -12,12 +12,17 @@ public class CererePrietenie extends Entity<Long> {
     private StatusCerere status;
     private LocalDateTime date;
 
+
+    //2 CONSTRUCTORI
+
+
     /**
      * Creates a new pending friend request with the current timestamp.
      *
      * @param from the ID of the sender user
      * @param to   the ID of the receiver user
      */
+    //PT CERERE NOUA
     public CererePrietenie(Long from, Long to) {
         this.from = from;
         this.to = to;
@@ -33,6 +38,7 @@ public class CererePrietenie extends Entity<Long> {
      * @param status the status of the request
      * @param date   the creation date and time of the request
      */
+    //CERE EXISTENTA, CITIRE DIN DB
     public CererePrietenie(Long from, Long to, StatusCerere status, LocalDateTime date) {
         this.from = from;
         this.to = to;

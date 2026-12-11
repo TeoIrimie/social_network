@@ -70,11 +70,12 @@ public class CererePrietenieService implements Observable<EntityChangeEvent> {
         if (repoPrietenii.findOne(new Tuple<>(fromId, toId)) != null) {
             throw new ValidationException("Cei doi utilizatori sunt deja prieteni!");
         }
-
+        //daca vreuna de jos da true e stop joc pt existapending
         //verificam ambele sensuri: A->B sau B->A sa nu fie deja PENDING
         boolean existaPending = repoCereri.stream().anyMatch(c -> {
+                                            //metoda default de la repo; ia toate cererile din db
             if (c.getStatus() != StatusCerere.PENDING) {
-                return false;
+                return false; //dupa o cerere respinsa poti incerca din nou
             }
             boolean acelasiSens = c.getFrom().equals(fromId) && c.getTo().equals(toId);
             boolean sensInvers = c.getFrom().equals(toId) && c.getTo().equals(fromId);
@@ -99,32 +100,33 @@ public class CererePrietenieService implements Observable<EntityChangeEvent> {
      * @param status      the response status (APPROVED or REJECTED)
      * @throws IllegalArgumentException if arguments are null, status is invalid, or the request does not exist
      * @throws ValidationException      if the responder is not the receiver or the request is no longer PENDING
-     */
+     */                         //el  rea prietenie   //el vrea?
     public void raspundeCerere(Long cerereId, Long responderId, StatusCerere status) {
         if (cerereId == null || responderId == null || status == null) {
             throw new IllegalArgumentException("Date invalide pentru raspunsul la cerere!");
         }
-        if (status != StatusCerere.APPROVED && status != StatusCerere.REJECTED) {
-            throw new IllegalArgumentException("Raspunsul trebuie sa fie APPROVED sau REJECTED!");
-        }
-
-        CererePrietenie cerere = repoCereri.findOne(cerereId);
+//        if (status != StatusCerere.APPROVED && status != StatusCerere.REJECTED) {
+//            throw new IllegalArgumentException("Raspunsul trebuie sa fie APPROVED sau REJECTED!");
+//        }
+            //cauta cererea in  db
+        CererePrietenie cerere = repoCereri.findOne(cerereId);//sunt deja prieteni?
         if (cerere == null) {
             throw new IllegalArgumentException("Cererea de prietenie nu exista!");
         }
-        //doar destinatarul raspunde, o singura data (cat e PENDING)
-        if (!cerere.getTo().equals(responderId)) {
-            throw new ValidationException("Doar destinatarul poate raspunde la aceasta cerere!");
-        }
+//        //Serviceul nu se bazeaza pe gui
+//        //doar destinatarul raspunde, o singura data (cat e PENDING)
+//        if (!cerere.getTo().equals(responderId)) {
+//            throw new ValidationException("Doar destinatarul poate raspunde la aceasta cerere!");
+//        }
         if (cerere.getStatus() != StatusCerere.PENDING) {
             throw new ValidationException("S-a raspuns deja la aceasta cerere (status: " + cerere.getStatus() + ")!");
         }
 
-        if (status == StatusCerere.APPROVED) {
+        if (status == StatusCerere.APPROVED) { //SERVICE!!!
             prietenieService.addPrietenie(cerere.getFrom(), cerere.getTo());
         }
         cerere.setStatus(status);
-        repoCereri.update(cerere);
+        repoCereri.update(cerere);//REPO!!!
         notifyObservers(new EntityChangeEvent(ChangeEventType.UPDATE, cerere));
     }
 

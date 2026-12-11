@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS friend_requests (
-                                               id      BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-                                               from_id BIGINT      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    id      BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    from_id BIGINT      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     to_id   BIGINT      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     status  VARCHAR(20) NOT NULL CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED')),
     date    TIMESTAMP   NOT NULL,
